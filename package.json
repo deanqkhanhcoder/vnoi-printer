@@ -1,0 +1,12 @@
+{
+  "name": "vnoi-print",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "CLI tool to print VNOI Wiki pages to paper-saving PDFs",
+  "bin": {
+    "vnoi-print": "./vnoi-print.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.52.0"
+  }
+}
