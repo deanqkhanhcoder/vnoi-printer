@@ -4,7 +4,7 @@ CLI in bài viết từ [VNOI Wiki](https://wiki.vnoi.info) ra PDF A4 tiết ki�
 - Giữ nguyên công thức KaTeX, màu code, hình ảnh, markdown.
 - Font **Times New Roman 12pt** (chuẩn Word), nén khoảng trắng, lề hẹp `7mm × 8mm`.
 - Tự động bung toàn bộ spoiler (`<details>`, chứng minh, khối ẩn).
-- Tự động xóa breadcrumb, metadata, khung Tác giả/Reviewer, mục Luyện tập và nút Bài trước/Bài tiếp.
+- Tự động xóa breadcrumb, metadata, khung Tác giả/Reviewer, mục Luyện tập, Tài liệu tham khảo và nút Bài trước/Bài tiếp.
 - Tên file PDF mặc định lấy theo từ cuối của link (VD: `.../euclid` → `pdfs/euclid.pdf`).
 
 ## Yêu cầu
