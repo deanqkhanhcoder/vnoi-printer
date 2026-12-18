@@ -403,11 +403,11 @@ async function cleanPageDom(page) {
         }
       }
 
-      // 3. Xóa mục "Luyện tập" và "Tài liệu tham khảo" (cùng nội dung bên dưới chúng)
+      // 3. Xóa mục "Luyện tập" và "Tài liệu tham khảo" (giữ lại "Bài tập áp dụng")
       const headings = Array.from(contents.querySelectorAll('h1, h2, h3, h4'));
       for (const h of headings) {
         const text = (h.innerText || '').replace(/¶/g, '').trim();
-        if (/^(luyện tập|bài tập luyện tập|bài tập áp dụng|bài tập|tài liệu tham khảo|nguồn tham khảo|tham khảo|references)$/i.test(text)) {
+        if (/^(luyện tập|tài liệu tham khảo|nguồn tham khảo|tham khảo|references)$/i.test(text)) {
           const level = Number(h.tagName.slice(1));
           let curr = h.nextElementSibling;
           h.remove();
