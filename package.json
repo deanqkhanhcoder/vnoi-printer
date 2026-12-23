@@ -7,6 +7,7 @@
     "vnoi-print": "./vnoi-print.mjs"
   },
   "dependencies": {
+    "pdf-lib": "^1.17.1",
     "playwright-core": "^1.52.0"
   }
 }

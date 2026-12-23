@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-setlocal EnableDelayedExpansion
+setlocal
 cd /d "%~dp0"
 
 if not "%~1"=="" (
@@ -8,11 +8,12 @@ if not "%~1"=="" (
     exit /b %ERRORLEVEL%
 )
 
-:loop
-echo.
-set "INPUT="
-set /p "INPUT=Dan link VNOI Wiki (hoac file .txt, Enter de thoat): "
-if "!INPUT!"=="" goto :eof
+if not exist "%~dp0links.txt" (
+    echo Khong tim thay file links.txt!
+    pause
+    exit /b 1
+)
 
-node "%~dp0vnoi-print.mjs" !INPUT!
-goto :loop
+node "%~dp0vnoi-print.mjs" "%~dp0links.txt" --merge
+echo.
+pause

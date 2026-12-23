@@ -1,0 +1,5 @@
+# Dán mỗi link VNOI Wiki trên 1 dòng (dòng bắt đầu bằng # là ghi chú, sẽ bị bỏ qua).
+# Lưu file này lại rồi bấm đúp print.bat -> toàn bộ bài sẽ được in và gộp theo đúng thứ tự vào pdfs/<ten1>+<ten2>+....pdf.
+
+https://wiki.vnoi.info/vi/algo/algebra/binary_exponentation
+https://wiki.vnoi.info/vi/algo/math/modular-inverse

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { PDFDocument } from 'pdf-lib';
 
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH,
@@ -27,17 +28,19 @@ function printUsage() {
 VNOI Wiki -> PDF (tối ưu tiết kiệm giấy)
 
 Cách dùng:
-  node vnoi-print.mjs <url | file.txt> [url2 ...] [-o <thư_mục_xuất>]
+  node vnoi-print.mjs <url | file.txt> [url2 ...] [-o <thư_mục_xuất>] [-m [file_gộp.pdf]]
 
 Ví dụ:
   node vnoi-print.mjs https://wiki.vnoi.info/vi/algo/math/modular-inverse
-  node vnoi-print.mjs urls.txt -o ./tai-lieu
+  node vnoi-print.mjs links.txt -m merged.pdf -o ./pdfs
 `.trim());
 }
 
 function parseArgs(argv) {
   const inputs = [];
   let outDir = path.resolve(process.cwd(), 'pdfs');
+  let mergeTarget = null;
+  let mergeAuto = false;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -51,16 +54,26 @@ function parseArgs(argv) {
         process.exit(1);
       }
       outDir = path.resolve(process.cwd(), next);
+    } else if (arg === '-m' || arg === '--merge') {
+      const next = argv[i + 1];
+      if (next && !next.startsWith('-') && !/^https?:\/\//i.test(next) && /\.pdf$/i.test(next)) {
+        mergeTarget = next;
+        i++;
+      } else {
+        mergeAuto = true;
+      }
     } else {
       inputs.push(arg);
     }
   }
 
+  let hasFileInput = false;
   const urls = [];
   for (const item of inputs) {
     if (/^https?:\/\//i.test(item)) {
       urls.push(item.trim());
     } else if (fs.existsSync(item) && fs.statSync(item).isFile()) {
+      hasFileInput = true;
       const lines = fs.readFileSync(item, 'utf8').split(/\r?\n/);
       for (const line of lines) {
         const trimmed = line.trim();
@@ -74,7 +87,24 @@ function parseArgs(argv) {
     }
   }
 
-  return { urls, outDir };
+  let mergePath = null;
+  if (mergeTarget) {
+    mergePath =
+      path.isAbsolute(mergeTarget) || mergeTarget.includes('/') || mergeTarget.includes('\\')
+        ? path.resolve(process.cwd(), mergeTarget)
+        : path.join(outDir, mergeTarget);
+  }
+
+  return { urls, outDir, mergePath, mergeAuto, hasFileInput };
+}
+
+function buildAutoMergeName(slugs) {
+  const MAX_LEN = 180;
+  let joined = slugs.join('+');
+  if (joined.length > MAX_LEN) {
+    joined = `${joined.slice(0, MAX_LEN - 12)}...+${slugs.length}-bai`;
+  }
+  return `${joined}.pdf`;
 }
 
 function slugFromUrl(urlStr) {
@@ -463,10 +493,30 @@ async function printUrl(page, url, outPath) {
   });
 }
 
+async function mergePdfs(pdfPaths, outPath) {
+  const merged = await PDFDocument.create();
+  for (const p of pdfPaths) {
+    const bytes = fs.readFileSync(p);
+    const doc = await PDFDocument.load(bytes);
+    const pages = await merged.copyPages(doc, doc.getPageIndices());
+    for (const page of pages) {
+      merged.addPage(page);
+    }
+  }
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  const mergedBytes = await merged.save();
+  fs.writeFileSync(outPath, mergedBytes);
+  return merged.getPageCount();
+}
+
 async function main() {
-  const { urls, outDir } = parseArgs(process.argv.slice(2));
+  const { urls, outDir, mergePath, mergeAuto, hasFileInput } = parseArgs(process.argv.slice(2));
   if (urls.length === 0) {
-    printUsage();
+    if (hasFileInput) {
+      console.error('File chưa có link nào. Hãy dán link VNOI Wiki vào file (mỗi dòng 1 link) rồi chạy lại.');
+    } else {
+      printUsage();
+    }
     process.exit(1);
   }
 
@@ -483,6 +533,8 @@ async function main() {
     headless: true,
   });
 
+  const printedPaths = [];
+  const printedSlugs = [];
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await context.newPage();
@@ -490,7 +542,8 @@ async function main() {
 
     for (let i = 0; i < urls.length; i++) {
       const url = urls[i];
-      let base = slugFromUrl(url);
+      const rawSlug = slugFromUrl(url);
+      let base = rawSlug;
       if (usedNames.has(base)) {
         base = `${base}-${i + 1}`;
       }
@@ -500,6 +553,8 @@ async function main() {
       process.stdout.write(`[${i + 1}/${urls.length}] Đang in ${url} ... `);
       try {
         await printUrl(page, url, outPath);
+        printedPaths.push(outPath);
+        printedSlugs.push(rawSlug);
         console.log(`OK -> ${outPath}`);
       } catch (err) {
         console.log('LỖI');
@@ -508,6 +563,13 @@ async function main() {
     }
   } finally {
     await browser.close();
+  }
+
+  const finalMergePath = mergePath || (mergeAuto ? path.join(outDir, buildAutoMergeName(printedSlugs)) : null);
+  if (finalMergePath && printedPaths.length > 0) {
+    process.stdout.write(`Đang gộp ${printedPaths.length} file PDF theo đúng thứ tự ... `);
+    const totalPages = await mergePdfs(printedPaths, finalMergePath);
+    console.log(`OK -> ${finalMergePath} (${totalPages} trang)`);
   }
 }
 
