@@ -1,11 +1,12 @@
-# VNOI Wiki Printer
+# VNOI Printer
 
-CLI in bài viết từ [VNOI Wiki](https://wiki.vnoi.info) ra PDF A4 tiết kiệm giấy:
-- Giữ nguyên công thức KaTeX, màu code, hình ảnh, markdown.
-- Font **Times New Roman 12pt** (chuẩn Word), nén khoảng trắng, lề hẹp `7mm × 8mm`.
-- Tự động bung toàn bộ spoiler (`<details>`, chứng minh, khối ẩn).
-- Tự động xóa breadcrumb, metadata, khung Tác giả/Reviewer, mục Luyện tập, Tài liệu tham khảo và nút Bài trước/Bài tiếp (giữ lại Bài tập áp dụng).
-- Tên file PDF mặc định lấy theo từ cuối của link (VD: `.../euclid` → `pdfs/euclid.pdf`), và file gộp tự đặt tên bằng tổng các tên bài cộng lại theo đúng thứ tự (VD: `pdfs/modular-inverse+euclid.pdf`).
+Bộ công cụ CLI in tài liệu từ **VNOI Wiki** và **Contest VNOJ** ra PDF A4:
+
+- **VNOI Wiki:** giữ nguyên công thức KaTeX, màu code, hình ảnh; font **Times New Roman 12pt**, nén khoảng trắng, bung toàn bộ spoiler, tự xóa phần thừa (`Trang chủ`, metadata, Tác giả, `Luyện tập`, `Tài liệu tham khảo`, `Bài trước/Bài tiếp`; giữ `Bài tập áp dụng`); tự gộp nhiều bài theo đúng thứ tự với tên file cộng từ tên các bài.
+- **Contest VNOJ:** hỗ trợ import `cookies.json` cho contest riêng tư; tự động crawl toàn bộ bài theo đúng thứ tự:
+  - Bài dạng HTML → dùng tính năng **Xem dạng in** (`/raw`) của VNOJ để xuất PDF.
+  - Bài đề PDF nhúng → tải trực tiếp file PDF gốc.
+  - Gộp toàn bộ thành **1 file PDF duy nhất** đặt tên theo mã contest (`pdfs/<contest-slug>.pdf`).
 
 ## Yêu cầu
 - Node.js (v18+)
@@ -18,15 +19,19 @@ npm install
 
 ## Cách dùng
 
-### Nhanh bằng `links.txt` + `print.bat` (Windows)
-1. Mở `links.txt`, dán danh sách link VNOI Wiki (mỗi dòng 1 link, dòng bắt đầu bằng `#` là ghi chú) rồi lưu lại.
-2. Bấm đúp `print.bat` → tự động in từng file vào `pdfs/` và gộp toàn bộ theo đúng thứ tự thành `pdfs/merged.pdf`.
+### Menu CLI chung (khuyên dùng)
+Bấm đúp `vnoi.bat` (hoặc chạy `node vnoi.mjs`):
+- `1.` In VNOI Wiki từ `links.txt` → tự gộp PDF.
+- `2.` Crawl & xuất PDF Contest VNOJ → ra 1 file `pdfs/<contest-slug>.pdf`.
+- `3.` Nhập / cập nhật `cookies.json` (dán JSON export từ Cookie-Editor hoặc đường dẫn file `.json`).
 
-### Bằng dòng lệnh
+### Chạy nhanh bằng dòng lệnh
 ```powershell
-# In 1 link
-node vnoi-print.mjs https://wiki.vnoi.info/vi/algo/algebra/euclid
+# In VNOI Wiki từ links.txt và gộp
+print.bat
 
-# In danh sách link từ file .txt và gộp lại theo đúng thứ tự
-node vnoi-print.mjs links.txt -m merged.pdf -o ./pdfs
+# Crawl 1 contest VNOJ trực tiếp
+node vnoi-contest.mjs https://oj.vnoi.info/contest/ceoacmin_lqdoj_29
 ```
+
+> **Lưu ý bảo mật:** `cookies.json` đã được thêm vào `.gitignore` để không bị push lên GitHub.
